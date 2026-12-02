@@ -3,6 +3,14 @@
     "description": "WP-CLI command that imports an All-in-One WP Migration .wpress backup, or extracts its SQL, without the plugin.",
     "type": "wp-cli-package",
     "license": "MIT",
+    "homepage": "https://github.com/camaleaun/wp-cli-wpress-command",
+    "authors": [
+        {
+            "name": "Gilberto Tavares",
+            "email": "camaleaun@gmail.com",
+            "homepage": "https://camaleaun.github.io"
+        }
+    ],
     "require": {
         "php": ">=7.4",
         "wp-cli/wp-cli": "^2.11 || ^3.0.1"
