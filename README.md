@@ -97,10 +97,12 @@ Both commands read it as a stream, so a backup of several GB needs no more memor
 - URL variants that the plugin's own importer also replaces are not: `http://` for an `https://`
   site (and the reverse), scheme-less `//host`, `www.`, and the `urlencode`d forms. Run
   `wp search-replace` for those if the site has them.
-- On a SQLite site (WordPress Studio), `wp db import`, which `import` uses, hands the dump to the
-  `sqlite3` binary, and that does not take MySQL `CREATE TABLE` statements. Extract the files with
+- On a SQLite site (WordPress Studio), `wp db import` hands the dump to the `sqlite3` binary,
+  which skips MySQL `CREATE TABLE` statements and still reports success. So `import` refuses to
+  run there, before changing anything, unless `--skip-db` is given. Extract the files with
   `wp wpress import <file> --skip-db`, the database with `wp wpress sql <file>`, and import the
-  `.sql` with `studio import database.sql`.
+  `.sql` with an importer that understands MySQL dumps (WordPress Studio's `studio import`
+  accepts `.sql` files).
 
 ## Troubleshooting
 

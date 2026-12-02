@@ -58,5 +58,7 @@ Admin users and passwords come from the backup, not from the site that was overw
 - Only the plain and JSON-escaped (`https:\/\/…`) forms of the old URLs are replaced. Check
   for `http://` vs `https://`, `www.` and `//host` leftovers with
   `wp search-replace <old> <new> --dry-run` and replace them if found.
-- **SQLite sites (Studio):** `wp db import` cannot read a MySQL dump there. Run
-  `import --skip-db`, then `wpress sql`, then `studio import database.sql`.
+- **SQLite sites (Studio):** `wp db import` cannot read a MySQL dump there, so `import` refuses
+  without `--skip-db`. Run `import --skip-db`, then `wpress sql`, then import the `.sql` with a
+  MySQL-aware importer (Studio's `studio import` accepts `.sql`; it replaces the site's database,
+  so ask first).

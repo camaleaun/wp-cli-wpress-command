@@ -82,6 +82,17 @@ class Command {
 			}
 		}
 
+		// `wp db import` on SQLite hands the dump to the sqlite3 binary, which skips MySQL
+		// CREATE TABLE statements and still reports success: refuse before changing anything.
+		if ( self::is_sqlite() && ! Utils\get_flag_value( $assoc_args, 'skip-db', false ) ) {
+			WP_CLI::error(
+				"This site's database is SQLite, where `wp db import` cannot read a MySQL dump. Nothing was changed. Instead:\n"
+				. "  wp wpress import <file> --skip-db --yes   (the files)\n"
+				. "  wp wpress sql <file>                      (the database, as database.sql)\n"
+				. '  then import database.sql with a MySQL-aware importer, e.g. `studio import database.sql` in WordPress Studio.'
+			);
+		}
+
 		WP_CLI::log(
 			sprintf(
 				'Backup from %s (All-in-One WP Migration %s, WordPress %s).',
@@ -324,6 +335,15 @@ class Command {
 			}
 		}
 		return array();
+	}
+
+	/**
+	 * Whether the site runs on the SQLite Database Integration drop-in.
+	 *
+	 * @return bool
+	 */
+	private static function is_sqlite() {
+		return ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) || defined( 'SQLITE_DB_DROPIN_VERSION' );
 	}
 
 	/**

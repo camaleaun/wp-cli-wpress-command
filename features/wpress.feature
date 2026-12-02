@@ -221,7 +221,7 @@ Feature: Import an All-in-One WP Migration .wpress backup without the plugin
       {THEME}
       """
 
-  Scenario: --skip-db extracts only the files and --skip-files imports only the database
+  Scenario: --skip-db extracts only the files
     Given a WP install
     And a src/package.json file:
       """
@@ -246,12 +246,106 @@ Feature: Import an All-in-One WP Migration .wpress backup without the plugin
       From the backup
       """
 
-    When I run `rm -r wp-content/plugins/wpress-test`
+  @skip-sqlite
+  Scenario: --skip-files imports only the database
+    Given a WP install
+    And a src/package.json file:
+      """
+      {"HomeURL":"https://old.example","Database":{"Prefix":"old_"}}
+      """
+    And a src/database.sql file:
+      """
+      UPDATE `SERVMASK_PREFIX_options` SET `option_value` = 'From the backup' WHERE `option_name` = 'blogname';
+      """
+    And a src/file.txt file:
+      """
+      Extracted.
+      """
+
+    When I run `php {PROJECT_DIR}/features/make-wpress.php backup.wpress package.json=src/package.json database.sql=src/database.sql plugins/wpress-test/file.txt=src/file.txt`
     And I run `wp wpress import backup.wpress --skip-files --yes`
     Then the wp-content/plugins/wpress-test directory should not exist
 
     When I run `wp option get blogname`
     Then STDOUT should be:
+      """
+      From the backup
+      """
+
+  @skip-sqlite
+  Scenario: --keep-prefix uses the backup's table prefix and sets it in wp-config.php
+    Given a WP install
+    And I run `wp option get home`
+    And save STDOUT as {HOME}
+    And I run `wp option get stylesheet`
+    And save STDOUT as {THEME}
+    And a src/package.json file:
+      """
+      {"HomeURL":"https://old.example","SiteURL":"https://old.example","Database":{"Prefix":"old_"},"Template":"{THEME}","Stylesheet":"{THEME}"}
+      """
+    And a src/database.sql file:
+      """
+      DROP TABLE IF EXISTS `SERVMASK_PREFIX_options`;
+      CREATE TABLE `SERVMASK_PREFIX_options` (`option_id` bigint unsigned NOT NULL AUTO_INCREMENT, `option_name` varchar(191) NOT NULL DEFAULT '', `option_value` longtext NOT NULL, `autoload` varchar(20) NOT NULL DEFAULT 'yes', PRIMARY KEY (`option_id`), UNIQUE KEY `option_name` (`option_name`));
+      INSERT INTO `SERVMASK_PREFIX_options` (`option_name`, `option_value`) VALUES ('siteurl','https://old.example'), ('home','https://old.example'), ('blogname','Old prefix'), ('active_plugins','a:0:{}'), ('template',''), ('stylesheet','');
+      """
+
+    When I run `php {PROJECT_DIR}/features/make-wpress.php backup.wpress package.json=src/package.json database.sql=src/database.sql`
+    And I run `wp wpress import backup.wpress --keep-prefix --yes`
+    Then STDOUT should contain:
+      """
+      Setting $table_prefix to old_ in wp-config.php (was wp_).
+      """
+
+    When I run `wp config get table_prefix`
+    Then STDOUT should be:
+      """
+      old_
+      """
+
+    When I run `wp option get home`
+    Then STDOUT should be:
+      """
+      {HOME}
+      """
+
+    When I run `wp option get blogname`
+    Then STDOUT should be:
+      """
+      Old prefix
+      """
+
+  @require-sqlite
+  Scenario: On a SQLite site the database import is refused before anything changes
+    Given a WP install
+    And a src/package.json file:
+      """
+      {"HomeURL":"https://old.example","Database":{"Prefix":"old_"}}
+      """
+    And a src/database.sql file:
+      """
+      UPDATE `SERVMASK_PREFIX_options` SET `option_value` = 'From the backup' WHERE `option_name` = 'blogname';
+      """
+    And a src/file.txt file:
+      """
+      Extracted.
+      """
+
+    When I run `php {PROJECT_DIR}/features/make-wpress.php backup.wpress package.json=src/package.json database.sql=src/database.sql plugins/wpress-test/file.txt=src/file.txt`
+    And I try `wp wpress import backup.wpress --yes`
+    Then STDERR should contain:
+      """
+      Error: This site's database is SQLite
+      """
+    And STDERR should contain:
+      """
+      wp wpress sql <file>
+      """
+    And the return code should be 1
+    And the wp-content/plugins/wpress-test directory should not exist
+
+    When I run `wp option get blogname`
+    Then STDOUT should not contain:
       """
       From the backup
       """
