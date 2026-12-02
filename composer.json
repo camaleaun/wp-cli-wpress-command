@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": ">=7.4",
-        "wp-cli/wp-cli": "^2.11 || ^3"
+        "wp-cli/wp-cli": "^2.11 || ^3.0.1"
     },
     "require-dev": {
         "wp-cli/cache-command": "^2 || ^3",
