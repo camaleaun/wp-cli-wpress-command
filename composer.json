@@ -1,0 +1,62 @@
+{
+    "name": "camaleaun/wp-cli-wpress-command",
+    "description": "WP-CLI command that imports an All-in-One WP Migration .wpress backup, or extracts its SQL, without the plugin.",
+    "type": "wp-cli-package",
+    "license": "MIT",
+    "require": {
+        "php": ">=7.4",
+        "wp-cli/wp-cli": "^2.11 || ^3"
+    },
+    "require-dev": {
+        "wp-cli/cache-command": "^2 || ^3",
+        "wp-cli/config-command": "^2 || ^3",
+        "wp-cli/core-command": "^2 || ^3",
+        "wp-cli/db-command": "^2 || ^3",
+        "wp-cli/entity-command": "^2 || ^3",
+        "wp-cli/extension-command": "^2 || ^3",
+        "wp-cli/rewrite-command": "^2 || ^3",
+        "wp-cli/search-replace-command": "^2 || ^3",
+        "wp-cli/wp-cli-tests": "^5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Camaleaun\\Wpress\\": "src/"
+        },
+        "files": [
+            "wpress-command.php"
+        ]
+    },
+    "scripts": {
+        "behat": "run-behat-tests",
+        "behat-rerun": "rerun-behat-tests",
+        "lint": "run-linter-tests",
+        "lint-gherkin": "run-gherkin-lint-tests",
+        "phpcs": "run-phpcs-tests",
+        "phpcbf": "run-phpcbf-cleanup",
+        "prepare-tests": "install-package-tests",
+        "test": [
+            "@lint",
+            "@lint-gherkin",
+            "@phpcs",
+            "@behat"
+        ]
+    },
+    "config": {
+        "process-timeout": 7200,
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "johnpbloch/wordpress-core-installer": true,
+            "phpstan/extension-installer": true
+        },
+        "lock": false
+    },
+    "extra": {
+        "commands": [
+            "wpress import",
+            "wpress sql"
+        ]
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

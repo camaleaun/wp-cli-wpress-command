@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<ruleset name="wp-cli-wpress-command">
+	<description>Coding standards for wp-cli-wpress-command (the WP-CLI ruleset).</description>
+
+	<file>.</file>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<!-- Test fixture builder run with plain php by the Behat scenarios: global scope on purpose. -->
+	<exclude-pattern>*/features/*</exclude-pattern>
+
+	<arg value="p"/>
+	<arg name="basepath" value="./"/>
+	<arg name="parallel" value="8"/>
+
+	<rule ref="WP_CLI_CS"/>
+
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="Camaleaun\Wpress"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>
